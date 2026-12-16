@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root { --brand: #0066e6; }
+
+/* La couleur principale vient de Paramètres (variable --brand posée sur <html>) ; ses variantes en sont dérivées. */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: color-mix(in oklab, var(--brand) 82%, black);
+  --color-brand-soft: color-mix(in oklab, var(--brand) 8%, white);
+}
+
+@theme {
+  --color-ink: #111111;
+  --color-muted: #6b6f76;
+  --color-soft: #f4f5f7;
+  --color-line: #e6e8ec;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --animate-rise: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+}
+
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-brand-soft); }
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-dark { @apply btn bg-ink text-white hover:bg-black/80; }
+@utility btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink; }
+@utility btn-danger { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50; }
+@utility field { @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 text-base text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/10; }
+textarea.field { @apply py-3; }
+@utility label { @apply mb-1.5 block text-sm font-semibold; }
+@utility card { @apply rounded-2xl border border-line bg-white; }
+@utility container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+@utility chip { @apply inline-flex items-center rounded-full bg-soft px-2.5 py-1 text-xs font-semibold; }

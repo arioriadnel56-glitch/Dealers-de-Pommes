@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum Condition {
+  SEALED
+  NEW
+  USED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String    @map("password_hash")
+  role         Role      @default(ADMIN)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at")
+
+  @@map("rate_limits")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  imageKey  String?   @map("image_key")
+  imageUrl  String?   @map("image_url")
+  position  Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+  products  Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  description String         @default("")
+  price       Int
+  oldPrice    Int?           @map("old_price")
+  brand       String         @default("")
+  model       String         @default("")
+  available   Boolean        @default(true)
+  stock       Int?
+  status      ProductStatus  @default(DRAFT)
+  featured    Boolean        @default(false)
+  condition   Condition      @default(NEW)
+  categoryId  String?        @map("category_id")
+  publishedAt DateTime?      @map("published_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images      ProductImage[]
+  orderItems  OrderItem[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([price])
+  @@index([condition])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  key       String   @unique
+  thumbKey  String   @unique @map("thumb_key")
+  url       String
+  thumbUrl  String   @map("thumb_url")
+  position  Int      @default(0)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+  @@map("product_images")
+}
+
+/// Fichiers téléversés vers R2 mais pas encore rattachés (permet le nettoyage des orphelins)
+model PendingUpload {
+  key       String   @id
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("pending_uploads")
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  reference     String      @unique
+  customerName  String      @map("customer_name")
+  customerPhone String      @map("customer_phone")
+  address       String      @default("")
+  note          String      @default("")
+  total         Int
+  status        OrderStatus @default(PENDING)
+  stockDeducted Boolean     @default(false) @map("stock_deducted")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  items         OrderItem[]
+
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String   @map("order_id")
+  productId   String?  @map("product_id")
+  productName String   @map("product_name")
+  unitPrice   Int      @map("unit_price")
+  quantity    Int
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model SiteSettings {
+  id           Int      @id @default(1)
+  shopName     String   @default("DEALERS DE POMMES") @map("shop_name")
+  logoKey      String?  @map("logo_key")
+  logoUrl      String?  @map("logo_url")
+  whatsapp     String   @default("")
+  phone        String   @default("")
+  address      String   @default("Cotonou, Bénin")
+  hours        String   @default("")
+  description  String   @default("")
+  delivery     String   @default("")
+  facebook     String   @default("")
+  instagram    String   @default("")
+  tiktok       String   @default("")
+  youtube      String   @default("")
+  advantages   String   @default("")
+  tagline      String   @default("Spécialiste Apple à Cotonou")
+  brandColor   String   @default("#0066E6") @map("brand_color")
+  logoHasName  Boolean  @default(false) @map("logo_has_name")
+  faq          String   @default("")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+model Promotion {
+  id        String    @id @default(cuid())
+  title     String
+  subtitle  String    @default("")
+  link      String    @default("/products")
+  imageKey  String?   @map("image_key")
+  imageUrl  String?   @map("image_url")
+  active    Boolean   @default(true)
+  startsAt  DateTime? @map("starts_at")
+  endsAt    DateTime? @map("ends_at")
+  position  Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("promotions")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("activity_logs")
+}

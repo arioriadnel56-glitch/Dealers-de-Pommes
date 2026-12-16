@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://votre-domaine.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type", "content-length"],
+    "MaxAgeSeconds": 3600
+  }
+]
