@@ -18,13 +18,14 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
     const el = ref.current;
     if (!el) return;
     const n = (i + slides.length) % slides.length;
-    el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" });
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: n * el.clientWidth, behavior: calm ? "auto" : "smooth" });
   }, [slides.length]);
 
-  // Défilement automatique (désactivé si l'utilisateur préfère moins d'animations)
+  // Défilement automatique (en pause au survol / au toucher)
   useEffect(() => {
-    if (!many || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!paused.current && !document.hidden) go(index + 1); }, 5500);
+    if (!many) return;
+    const t = setInterval(() => { if (!paused.current && !document.hidden) go(index + 1); }, 5000);
     return () => clearInterval(t);
   }, [many, go, index]);
 
@@ -55,7 +56,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
             {p.imageUrl && <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/65 via-black/25 to-transparent" />}
             <div className="flex h-full flex-col justify-end px-6 pb-12 pt-6 sm:justify-center sm:px-20 sm:pb-6">
               <h2 className="max-w-xl text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{p.title}</h2>
-              {p.subtitle && <p className={`mt-3 max-w-md text-sm sm:text-base ${p.imageUrl || tones[i % 3]!.includes("white") ? "text-white/85" : "text-ink/65"}`}>{p.subtitle}</p>}
+              {p.subtitle && <p className={`mt-3 max-w-md text-sm sm:text-base ${p.imageUrl ? "text-white/85" : "text-ink/65"}`}>{p.subtitle}</p>}
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href={p.link || "/products"} tabIndex={i === index ? 0 : -1} className={p.imageUrl ? "btn bg-white text-ink hover:bg-brand hover:text-white" : "btn-primary"}>Acheter <IconArrow className="size-4" /></Link>
                 {p.wa && <a href={p.wa} tabIndex={i === index ? 0 : -1} target="_blank" rel="noopener noreferrer" className={`btn ${p.imageUrl ? "border border-white/40 text-white hover:bg-white/10" : "btn-ghost"}`}><IconChat className="size-[18px]" />WhatsApp</a>}

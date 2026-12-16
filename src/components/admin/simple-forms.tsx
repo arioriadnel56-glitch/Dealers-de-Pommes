@@ -40,7 +40,7 @@ export function PromotionForm({ promo }: { promo?: Promo }) {
   );
 }
 
-type S = { shopName: string; logoUrl: string | null; whatsapp: string; phone: string; address: string; hours: string; description: string; delivery: string; facebook: string; instagram: string; tiktok: string; youtube: string; advantages: string; tagline: string; faq: string; brandColor: string; logoHasName: boolean };
+type S = { shopName: string; logoUrl: string | null; whatsapp: string; phone: string; address: string; hours: string; description: string; delivery: string; facebook: string; instagram: string; tiktok: string; youtube: string; advantages: string; tagline: string; faq: string; brandColor: string; logoHasName: boolean; footerPhrases: string };
 export function SettingsForm({ s }: { s: S }) {
   const [state, action, pending] = useForm(saveSettings);
   const [busy, setBusy] = useState(false);
@@ -93,6 +93,11 @@ export function SettingsForm({ s }: { s: S }) {
         <h2 className="font-bold">Questions fréquentes</h2>
         <p className="mb-3 mt-1 text-sm text-muted">Une ligne par question, au format « Question|Réponse ». Laissez vide pour masquer la section.</p>
         <textarea name="faq" rows={6} maxLength={4000} defaultValue={s.faq} className="field" />
+      </section>
+      <section className="card space-y-3 p-4 sm:p-6">
+        <h2 className="font-bold">Phrases d&apos;accroche du pied de page</h2>
+        <p className="text-sm text-muted">Une phrase par ligne (5 maximum, courtes). Elles s&apos;affichent en grand en bas du site et changent toutes les quelques secondes. Laissez vide pour utiliser les phrases proposées.</p>
+        <textarea name="footerPhrases" rows={4} maxLength={600} placeholder={"Votre prochain Apple commence ici.\nUne question ? Écrivez-nous sur WhatsApp."} defaultValue={s.footerPhrases} className="field" />
       </section>
       <Alert state={state} />
       <button disabled={pending || busy} className="btn-primary">{pending ? "Enregistrement…" : "Enregistrer les paramètres"}</button>

@@ -10,7 +10,7 @@ export function ProductCard({ p, index = 0 }: { p: CardProduct; index?: number }
   const discount = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   return (
     <Link href={`/products/${p.slug}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }} className="group animate-rise">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-soft">
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-soft transition duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-active:scale-[0.96] group-active:shadow-md">
         {img ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img.thumbUrl} alt={p.name} loading="lazy" decoding="async" className={`size-full object-cover transition duration-500 ${hover ? "group-hover:opacity-0" : "group-hover:scale-105"}`} />
@@ -33,7 +33,7 @@ export function ProductCard({ p, index = 0 }: { p: CardProduct; index?: number }
           <span className="font-bold">{fcfa(p.price)}</span>
           {p.oldPrice && p.oldPrice > p.price && <span className="text-sm text-muted line-through">{fcfa(p.oldPrice)}</span>}
         </p>
-        <p className="mt-2 text-sm font-semibold text-brand transition group-hover:underline">Voir le produit</p>
+        <p className="mt-2 text-sm font-semibold text-brand transition group-hover:translate-x-1 group-active:translate-x-1">Voir le produit →</p>
       </div>
     </Link>
   );

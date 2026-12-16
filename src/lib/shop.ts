@@ -21,6 +21,12 @@ export const DEFAULT_ADVANTAGES = [
   "Prix en FCFA|Le prix est indiqué sur chaque fiche produit.",
 ].join("\n");
 
+const DEFAULT_PHRASES = ["Votre prochain Apple commence ici.", "Une question ? Écrivez-nous sur WhatsApp.", "Choisissez, commandez, c'est simple."];
+export const parsePhrases = (raw: string) => {
+  const list = raw.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 5);
+  return list.length ? list : DEFAULT_PHRASES;
+};
+
 export const parseAdvantages = (raw: string) =>
   (raw.trim() || DEFAULT_ADVANTAGES).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 4).map((l) => {
     const [title, ...rest] = l.split("|");

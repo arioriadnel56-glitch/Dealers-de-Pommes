@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { CartLink, CartProvider } from "@/components/cart";
 import { BrandMark } from "@/components/brand-mark";
+import { FooterPhrases } from "@/components/footer-phrases";
 import { InstallButton } from "@/components/pwa";
-import { IconChat, IconFacebook, IconInstagram, IconPin, IconSearch, IconTikTok, IconYouTube } from "@/components/icons";
+import { IconFacebook, IconInstagram, IconPin, IconSearch, IconTikTok, IconWhatsApp, IconYouTube } from "@/components/icons";
 import { MobileMenu } from "@/components/mobile-menu";
-import { getCategories, getSettings } from "@/lib/shop";
+import { getCategories, getSettings, parsePhrases } from "@/lib/shop";
 import { waLink } from "@/lib/whatsapp";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -86,6 +87,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
         </div>
+        <div className="container-x border-t border-white/10 py-10 sm:py-12">
+          <FooterPhrases phrases={parsePhrases(s.footerPhrases)} />
+        </div>
         <div className="border-t border-white/10 py-5 text-center text-xs text-white/50">© {new Date().getFullYear()} {s.shopName} · Prix en FCFA</div>
       </footer>
 
@@ -95,10 +99,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Discuter avec le vendeur sur WhatsApp"
-          className="fixed bottom-4 right-4 z-50 flex h-16 items-center gap-3 rounded-full bg-[#25D366] pl-5 pr-6 text-base font-extrabold text-white shadow-[0_10px_30px_rgba(37,211,102,0.45)] transition duration-300 hover:-translate-y-1 hover:bg-[#1ebe5b] active:scale-95 sm:bottom-6 sm:right-6"
+          title="Discuter sur WhatsApp"
+          className="group fixed bottom-4 right-4 z-50 grid size-16 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_28px_rgba(37,211,102,0.5)] ring-4 ring-white/90 transition duration-300 hover:-translate-y-1 hover:scale-105 hover:bg-[#1ebe5b] active:scale-95 sm:bottom-6 sm:right-6"
         >
-          <IconChat className="size-7" />
-          <span>Discuter sur WhatsApp</span>
+          <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-[#25D366] opacity-60 motion-safe:animate-ping [animation-duration:2.6s]" />
+          <IconWhatsApp className="size-9 transition duration-300 group-hover:rotate-[-8deg]" />
         </a>
       )}
     </CartProvider>

@@ -12,7 +12,7 @@ export function HomeTabs({ all, neuf, used }: { all: CardProduct[]; neuf: CardPr
       <div className="flex gap-2 overflow-x-auto" role="tablist">
         {tabs.map(([label, list], n) => (
           <button key={label} role="tab" aria-selected={n === i} disabled={!list.length} onClick={() => setI(n)}
-            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-40 ${n === i ? "bg-ink text-white" : "bg-soft text-ink hover:bg-line"}`}>{label}</button>
+            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-95 disabled:opacity-40 ${n === i ? "bg-ink text-white" : "bg-soft text-ink hover:bg-line"}`}>{label}</button>
         ))}
       </div>
       <div className="mt-6" key={i}>{tabs[i]![1].length ? <ProductGrid products={tabs[i]![1].slice(0, 8)} /> : <p className="py-10 text-center text-muted">Aucun produit dans cette sélection.</p>}</div>

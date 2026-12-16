@@ -1,6 +1,6 @@
 import { ProductForm, emptyProduct } from "@/components/admin/product-form";
 import { db } from "@/lib/db";
-import { r2Configured } from "@/lib/r2";
+import { cloudinaryConfigured } from "@/lib/cloudinary";
 
 export const metadata = { title: "Nouveau produit" };
 
@@ -9,7 +9,7 @@ export default async function NewProduct() {
   return (
     <div className="animate-rise space-y-6">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Nouveau produit</h1>
-      <ProductForm product={emptyProduct} categories={categories} storageReady={r2Configured()} />
+      <ProductForm product={emptyProduct} categories={categories} storageReady={cloudinaryConfigured()} />
     </div>
   );
 }

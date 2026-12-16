@@ -261,6 +261,17 @@ await d.goto(`${BASE}/`); await d.screenshot({ path: path.join(SHOTS, "home-desk
   check("PWA : service worker servi sans cache", sw.ok && /no-cache|no-store/.test(sw.headers.get("cache-control") || "") && (await sw.text()).includes("/admin"));
   check("PWA : page hors connexion disponible", (await fetch(`${BASE}/offline`)).ok);
 }
+// Accueil : bandeau défilant mobile, phrases d'accroche, onde au toucher
+{
+  const html = await (await fetch(`${BASE}/`)).text();
+  check("Accueil : bandeau d'atouts défilant (une ligne sur mobile)", html.includes("marquee-track"));
+  check("Pied de page : phrases d'accroche affichées", html.includes("Votre prochain Apple commence ici."));
+}
+{
+  await d.goto(`${BASE}/`);
+  const fab = d.locator('a[aria-label*="WhatsApp"][data-ripple]').first();
+  check("Bouton WhatsApp flottant : position fixe à l'écran", (await fab.count()) > 0 && (await fab.evaluate((el) => getComputedStyle(el).position)) === "fixed");
+}
 check("Aucune erreur JavaScript dans le navigateur", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 await browser.close(); await db.end();
 const failed = results.filter(([, ok]) => !ok);

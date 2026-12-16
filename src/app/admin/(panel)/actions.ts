@@ -6,7 +6,7 @@ import { logActivity, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { log } from "@/lib/log";
-import { cleanupOrphans, consumeUploads, removeObjects, r2Configured, publicUrl, verifyUpload } from "@/lib/r2";
+import { cleanupOrphans, consumeUploads, removeObjects, cloudinaryConfigured, publicUrl, verifyUpload } from "@/lib/cloudinary";
 import { categorySchema, firstError, id, productSchema, promotionSchema, settingsSchema } from "@/lib/validation";
 import { customerWaNumber } from "@/lib/whatsapp";
 import type { FormState } from "../auth-actions";
@@ -42,12 +42,12 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
     const d = parsed.data;
     if (d.oldPrice != null && d.oldPrice <= d.price) return { error: "L'ancien prix doit être supérieur au prix actuel." };
     if (d.categoryId && !(await db.category.findUnique({ where: { id: d.categoryId }, select: { id: true } }))) return { error: "Catégorie introuvable." };
-    if (!r2Configured() && images.data.some((i) => !i.id)) return { error: "Le stockage d'images n'est pas configuré." };
+    if (!cloudinaryConfigured() && images.data.some((i) => !i.id)) return { error: "Le stockage d'images n'est pas configuré." };
 
     const existing = productId ? await db.product.findUnique({ where: { id: productId }, include: { images: true } }) : null;
     if (productId && !existing) return { error: "Produit introuvable." };
 
-    // 1. Vérifie dans R2 le contenu réel de chaque nouveau fichier.
+    // 1. Vérifie dans Cloudinary le contenu réel de chaque nouveau fichier.
     const fresh = images.data.filter((i) => !i.id);
     for (const i of fresh) { await verifyUpload("products", i.key); await verifyUpload("products", i.thumbKey); }
     const known = new Map((existing?.images ?? []).map((i) => [i.id, i]));
@@ -73,7 +73,7 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
       return p;
     });
     await consumeUploads(fresh.flatMap((i) => [i.key, i.thumbKey]));
-    // 3. Nettoie R2 des fichiers retirés.
+    // 3. Nettoie Cloudinary des fichiers retirés.
     await removeObjects(removed.flatMap((r) => [r.key, r.thumbKey]));
     await logActivity(user.name, `${existing ? "Produit modifié" : "Produit créé"} : ${saved.name}`);
     refresh();

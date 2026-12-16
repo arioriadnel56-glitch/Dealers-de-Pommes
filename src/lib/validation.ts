@@ -61,6 +61,7 @@ export const settingsSchema = z.object({
   brandColor: z.string().regex(/^#[0-9a-f]{6}$/i, "Couleur invalide.").default("#0066E6"),
   logoHasName: checkbox,
   faq: text(4000),
+  footerPhrases: text(600),
 });
 
 export const orderSchema = z.object({

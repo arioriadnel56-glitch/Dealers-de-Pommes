@@ -121,7 +121,7 @@ model ProductImage {
   @@map("product_images")
 }
 
-/// Fichiers téléversés vers R2 mais pas encore rattachés (permet le nettoyage des orphelins)
+/// Fichiers téléversés vers Cloudinary mais pas encore rattachés (permet le nettoyage des orphelins)
 model PendingUpload {
   key       String   @id
   createdAt DateTime @default(now()) @map("created_at")
@@ -182,6 +182,7 @@ model SiteSettings {
   brandColor   String   @default("#0066E6") @map("brand_color")
   logoHasName  Boolean  @default(false) @map("logo_has_name")
   faq          String   @default("")
+  footerPhrases String  @default("") @map("footer_phrases")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("site_settings")

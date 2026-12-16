@@ -1,8 +1,8 @@
-# Mise en ligne : Vercel + Neon (+ Cloudflare R2 pour les photos)
+# Mise en ligne : Vercel + Neon (+ Cloudinary pour les photos)
 
 - **Vercel** : le site (Next.js).
 - **Neon** : la base de données PostgreSQL.
-- **Cloudflare R2** : les photos (Neon ne stocke que les données, pas les images).
+- **Cloudinary** : les photos (Neon ne stocke que les données, pas les images).
 
 > Vercel « Hobby » (gratuit) est réservé à un usage non commercial : parfait pour la présentation. Pour la vraie boutique, prévoyez le plan payant. Vérifiez les conditions et tarifs actuels sur chaque site.
 
@@ -14,12 +14,11 @@
    - avec l'option **désactivée** (hôte sans `-pooler`) → ce sera `DIRECT_URL` (utilisée pour créer les tables).
 3. Gardez les adresses telles quelles (elles finissent par `?sslmode=require`). N'ajoutez aucune autre option.
 
-## 2. Cloudflare R2 (photos)
+## 2. Cloudinary (photos)
 
-1. Compte Cloudflare → **R2** → *Create bucket* (ex. `dealers-de-pommes`).
-2. Rendez les images lisibles : onglet *Settings* du bucket → **Public access** (domaine `pub-xxxx.r2.dev`, suffisant pour la présentation) ou, mieux, un domaine personnalisé.
-3. **CORS** : *Settings → CORS policy* → collez le contenu de `docs/r2-cors.json` en remplaçant l'origine par l'adresse de votre site Vercel (vous l'aurez à l'étape 3 ; vous pouvez revenir ici après).
-4. R2 → **Manage API tokens** → *Create API token* avec le droit **Object Read & Write** limité à ce bucket. Notez *Access Key ID*, *Secret Access Key* (affichée une seule fois) et votre **Account ID**.
+1. Créez un compte gratuit sur cloudinary.com.
+2. Sur le tableau de bord, notez le **Cloud name**.
+3. *Settings → API Keys* : notez l'**API Key** et l'**API Secret**.
 
 ## 3. Vercel (le site)
 
@@ -32,16 +31,14 @@
 | `DATABASE_URL` | adresse Neon **avec** `-pooler` |
 | `DIRECT_URL` | adresse Neon **sans** `-pooler` |
 | `APP_URL` | adresse du site, ex. `https://dealers-de-pommes.vercel.app` (sans `/` final) |
-| `R2_ACCOUNT_ID` | Account ID Cloudflare |
-| `R2_ACCESS_KEY_ID` | Access Key ID |
-| `R2_SECRET_ACCESS_KEY` | Secret Access Key |
-| `R2_BUCKET` | nom du bucket |
-| `R2_PUBLIC_BASE_URL` | `https://pub-xxxx.r2.dev` (ou votre domaine d'images), sans `/` final |
+| `CLOUDINARY_CLOUD_NAME` | Cloud name |
+| `CLOUDINARY_API_KEY` | API Key |
+| `CLOUDINARY_API_SECRET` | API Secret |
 | `SETUP_TOKEN` | longue chaîne aléatoire (24 caractères minimum) |
 
 4. Cliquez **Deploy**.
 5. *Settings → Functions → Function Region* : choisissez **Frankfurt (fra1)**, la même région que Neon (sinon chaque page attend un aller-retour entre deux continents).
-6. Si `APP_URL` n'était pas exact, corrigez puis **Redeploy**. Pensez aussi à mettre cette adresse dans le CORS de R2.
+6. Si `APP_URL` n'était pas exact, corrigez puis **Redeploy**.
 
 ## 4. Premier démarrage
 
@@ -61,5 +58,5 @@ Contrôle facultatif depuis votre ordinateur : mettez les mêmes variables dans 
 ## En cas de problème
 
 - *Le déploiement échoue à l'étape des tables* : vérifiez que `DIRECT_URL` est l'adresse **sans** `-pooler` et qu'elle est complète.
-- *Photos qui n'arrivent pas* : CORS du bucket avec l'adresse exacte du site ? `R2_PUBLIC_BASE_URL` ouvre-t-il une image de test ?
+- *Photos qui n'arrivent pas* : les trois variables `CLOUDINARY_*` sont-elles exactes ? Ouvrez `/api/health` : `storage` doit valoir `ok`.
 - *Erreur de connexion en production* : `DATABASE_URL` doit être l'adresse **avec** `-pooler`.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa";
+import { TouchEffects } from "@/components/touch-effects";
 import { safeBrand } from "@/lib/brand";
 import { getSettings } from "@/lib/shop";
 
@@ -40,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   try { brand = safeBrand((await getSettings()).brandColor); } catch {}
   return (
     <html lang="fr" style={{ "--brand": brand } as React.CSSProperties}>
-      <body className="min-h-dvh">{children}<PwaRegister /></body>
+      <body className="min-h-dvh">{children}<PwaRegister /><TouchEffects /></body>
     </html>
   );
 }

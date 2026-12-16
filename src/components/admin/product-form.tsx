@@ -20,7 +20,7 @@ export function ProductForm({ product, categories, storageReady }: { product: P;
   return (
     <form onSubmit={action} className="space-y-6">
       {product.id && <input type="hidden" name="id" value={product.id} />}
-      {!storageReady && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Cloudflare R2 n'est pas configuré : les photos ne peuvent pas être ajoutées.</p>}
+      {!storageReady && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Cloudinary n'est pas configuré : les photos ne peuvent pas être ajoutées.</p>}
 
       <section className="card space-y-3 p-4 sm:p-6">
         <h2 className="font-bold">Photos</h2>

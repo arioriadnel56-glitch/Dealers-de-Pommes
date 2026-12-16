@@ -23,7 +23,7 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--color-brand-soft); }
 
-@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50; }
+@utility btn { @apply relative isolate inline-flex overflow-hidden min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50; }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
 @utility btn-dark { @apply btn bg-ink text-white hover:bg-black/80; }
 @utility btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink; }
@@ -34,3 +34,26 @@ textarea.field { @apply py-3; }
 @utility card { @apply rounded-2xl border border-line bg-white; }
 @utility container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
 @utility chip { @apply inline-flex items-center rounded-full bg-soft px-2.5 py-1 text-xs font-semibold; }
+
+/* Effet « onde » au toucher */
+.ripple { position: absolute; z-index: -1; border-radius: 9999px; pointer-events: none; background: currentColor; opacity: 0.22; transform: scale(0); animation: ripple 0.6s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+[data-ripple] { overflow: hidden; }
+a, button, summary { touch-action: manipulation; }
+:where(a, button, summary, input, textarea, select):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Bandeau d'atouts : une seule ligne qui défile (mobile) */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+.marquee:active .marquee-track, .marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Phrases d'accroche du pied de page */
+.animate-phrase { animation: phrase 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes phrase { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scrollbar-width: none; }
+  .marquee-track { animation: none; }
+  .ripple { display: none; }
+}

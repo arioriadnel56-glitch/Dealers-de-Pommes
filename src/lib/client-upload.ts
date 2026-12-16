@@ -1,5 +1,5 @@
 "use client";
-// Compression côté navigateur puis envoi direct vers R2 via une URL signée temporaire.
+// Compression côté navigateur puis envoi direct vers Cloudinary avec une signature temporaire délivrée par le serveur.
 
 export type Folder = "products" | "categories" | "promotions" | "logo";
 export const MAX_RAW_BYTES = 30 * 1024 * 1024;
@@ -43,7 +43,10 @@ export async function uploadBlob(folder: Folder, blob: Blob): Promise<string> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Téléversement refusé.");
-  const put = await fetch(data.url, { method: "PUT", headers: { "Content-Type": blob.type }, body: blob });
-  if (!put.ok) throw new Error("Échec de l'envoi vers le stockage. Vérifiez la configuration CORS du bucket.");
+  const form = new FormData();
+  for (const [k, v] of Object.entries(data.fields as Record<string, string | number>)) form.append(k, String(v));
+  form.append("file", blob);
+  const put = await fetch(data.url, { method: "POST", body: form });
+  if (!put.ok) throw new Error("Échec de l'envoi vers Cloudinary. Vérifiez les clés Cloudinary.");
   return data.key as string;
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroCarousel } from "@/components/hero-carousel";
+import { HeroCarousel, type Slide } from "@/components/hero-carousel";
 import { HomeTabs } from "@/components/home-tabs";
 import { ProductGrid } from "@/components/product-card";
 import { IconArrow, IconBox, IconChat, IconCheck, IconPin } from "@/components/icons";
@@ -18,14 +18,15 @@ export default async function Home() {
   const picks = featured.length ? featured : latest.slice(0, 4);
   const faq = faqItems(s.faq);
   const hasProducts = latest.length > 0;
+  const slides: Slide[] = promos.map((p) => ({ id: p.id, title: p.title, subtitle: p.subtitle, link: p.link, imageUrl: p.imageUrl, wa: s.whatsapp ? waLink(s.whatsapp, `Bonjour, je suis intéressé par : ${p.title}`) : null }));
 
   return (
     <>
       {/* Bannières */}
       <section className="container-x pt-5 sm:pt-8">
-        {promos.length ? (
+        {slides.length ? (
           <div className="animate-rise">
-            <HeroCarousel slides={promos.map((p) => ({ id: p.id, title: p.title, subtitle: p.subtitle, link: p.link, imageUrl: p.imageUrl, wa: s.whatsapp ? waLink(s.whatsapp, `Bonjour, je suis intéressé par : ${p.title}`) : null }))} />
+            <HeroCarousel slides={slides} />
           </div>
         ) : (
           <div className="animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-soft to-white px-6 py-14 sm:px-12 sm:py-24">
@@ -40,9 +41,9 @@ export default async function Home() {
         )}
       </section>
 
-      {/* Réassurance (modifiable dans Paramètres) */}
-      <section className="container-x mt-6">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl border border-line px-5 py-5 lg:grid-cols-4">
+      {/* Réassurance (modifiable dans Paramètres) : une seule ligne qui défile sur mobile, grille sur ordinateur */}
+      <section className="container-x mt-4 sm:mt-6">
+        <ul className="hidden grid-cols-4 gap-x-4 gap-y-5 rounded-3xl border border-line px-5 py-5 lg:grid">
           {advantages.map((a, i) => {
             const Icon = advIcons[i % advIcons.length]!;
             return (
@@ -53,6 +54,23 @@ export default async function Home() {
             );
           })}
         </ul>
+        <div className="marquee lg:hidden" aria-label="Nos atouts">
+          <div className="marquee-track">
+            {[0, 1].map((copy) => (
+              <ul key={copy} className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={copy === 1}>
+                {advantages.map((a, i) => {
+                  const Icon = advIcons[i % advIcons.length]!;
+                  return (
+                    <li key={a.title} className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold">
+                      <span className="grid size-7 place-items-center rounded-full bg-brand-soft text-brand"><Icon className="size-4" /></span>
+                      {a.title}
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Univers */}
@@ -61,7 +79,7 @@ export default async function Home() {
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choisissez votre univers.</h2>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:[grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))]">
             {universes.map((c) => (
-              <Link key={c.id} href={`/categories/${c.slug}`} className="group relative overflow-hidden rounded-3xl bg-soft p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand-soft">
+              <Link key={c.id} href={`/categories/${c.slug}`} className="group relative overflow-hidden rounded-3xl bg-soft p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand-soft hover:shadow-lg active:scale-[0.97] active:bg-brand-soft">
                 <div className="mb-4 grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-white to-brand-soft">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {c.imageUrl ? <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" /> : <span className="text-6xl font-extrabold text-brand/25">{c.name[0]}</span>}
