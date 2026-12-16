@@ -25,7 +25,7 @@ export default async function Dashboard() {
     ["Catégories", categories, "/admin/categories"], ["Commandes", orders, "/admin/orders"],
   ] as const;
   const todo = [
-    !r2Configured() && "Le stockage d'images n'est pas configuré : l'ajout de photos est désactivé.",
+    !r2Configured() && "Le stockage d'images Cloudflare R2 n'est pas configuré : l'ajout de photos est désactivé.",
     !s.logoUrl && "Aucun logo : ajoutez celui de la boutique dans Paramètres pour qu'il apparaisse sur le site.",
     !s.whatsapp && "Le numéro WhatsApp n'est pas renseigné : les clients ne peuvent pas commander. → Paramètres",
   ].filter(Boolean) as string[];

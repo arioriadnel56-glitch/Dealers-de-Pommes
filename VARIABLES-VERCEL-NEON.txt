@@ -1,0 +1,29 @@
+# =====================================================================
+# VARIABLES À RENSEIGNER SUR VERCEL (Project → Settings → Environment Variables)
+# Ce fichier est un modèle visible. Ne mettez JAMAIS vos vrais mots de passe
+# dans ce fichier ni dans GitHub : saisissez-les directement dans Vercel.
+# Pour un test sur votre ordinateur : copiez ce fichier en « .env » et remplissez-le.
+# =====================================================================
+
+# --- Base de données PostgreSQL ---
+# Neon : adresse AVEC « -pooler » dans l'hôte (utilisée par le site)
+DATABASE_URL="postgresql://UTILISATEUR:MOT_DE_PASSE@ep-xxxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+# Neon : adresse SANS « -pooler » (utilisée pour créer les tables au déploiement)
+DIRECT_URL="postgresql://UTILISATEUR:MOT_DE_PASSE@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+
+# --- URL publique du site, sans barre oblique finale ---
+APP_URL="https://votre-domaine.com"
+
+# --- Cloudflare R2 (secrets : côté serveur uniquement) ---
+R2_ACCOUNT_ID=""
+R2_ACCESS_KEY_ID=""
+R2_SECRET_ACCESS_KEY=""
+R2_BUCKET="dealers-de-pommes"
+# Domaine public du bucket (domaine personnalisé ou https://pub-xxxx.r2.dev)
+R2_PUBLIC_BASE_URL="https://images.votre-domaine.com"
+# Facultatif : uniquement pour un serveur compatible S3 en local
+# R2_ENDPOINT=""
+
+# --- Création du premier administrateur via /admin/setup ---
+# Chaîne aléatoire d'au moins 24 caractères. À supprimer après usage.
+SETUP_TOKEN=""

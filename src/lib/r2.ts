@@ -10,30 +10,29 @@ export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/p
 export type ImageType = keyof typeof IMAGE_TYPES;
 export type Folder = "products" | "categories" | "promotions" | "logo";
 
-// Stockage compatible S3 : Supabase Storage (STORAGE_*) ou Cloudflare R2 (R2_*, ancien nommage conservé).
-const opt = (name: string) => process.env[`STORAGE_${name}`] || process.env[`R2_${name}`];
 function env(name: string) {
-  const v = opt(name);
-  if (!v) throw new Error(`Variable d'environnement manquante : STORAGE_${name}`);
+  const v = process.env[name];
+  if (!v) throw new Error(`Variable d'environnement manquante : ${name}`);
   return v;
 }
 
 export const r2Configured = () =>
-  Boolean((opt("ENDPOINT") || process.env.R2_ACCOUNT_ID) && opt("ACCESS_KEY_ID") && opt("SECRET_ACCESS_KEY") && opt("BUCKET") && opt("PUBLIC_BASE_URL"));
+  Boolean((process.env.R2_ACCOUNT_ID || process.env.R2_ENDPOINT) && process.env.R2_ACCESS_KEY_ID &&
+    process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET && process.env.R2_PUBLIC_BASE_URL);
 
 let client: S3Client | undefined;
 function s3() {
   return (client ??= new S3Client({
-    region: opt("REGION") || "auto",
-    endpoint: opt("ENDPOINT") || `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    region: process.env.R2_REGION || "auto",
+    endpoint: process.env.R2_ENDPOINT || `https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
     forcePathStyle: true,
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
-    credentials: { accessKeyId: env("ACCESS_KEY_ID"), secretAccessKey: env("SECRET_ACCESS_KEY") },
+    credentials: { accessKeyId: env("R2_ACCESS_KEY_ID"), secretAccessKey: env("R2_SECRET_ACCESS_KEY") },
   }));
 }
 
-export const publicUrl = (key: string) => `${env("PUBLIC_BASE_URL").replace(/\/+$/, "")}/${key}`;
+export const publicUrl = (key: string) => `${env("R2_PUBLIC_BASE_URL").replace(/\/+$/, "")}/${key}`;
 
 /** URL temporaire (5 min) liée au type et à la taille exacte du fichier. */
 export async function presignUpload(folder: Folder, type: ImageType, size: number) {
@@ -41,7 +40,7 @@ export async function presignUpload(folder: Folder, type: ImageType, size: numbe
   await db.pendingUpload.create({ data: { key } });
   const url = await getSignedUrl(
     s3(),
-    new PutObjectCommand({ Bucket: env("BUCKET"), Key: key, ContentType: type, ContentLength: size }),
+    new PutObjectCommand({ Bucket: env("R2_BUCKET"), Key: key, ContentType: type, ContentLength: size }),
     { expiresIn: 300, signableHeaders: new Set(["content-type", "content-length"]) },
   );
   return { key, url };
@@ -61,7 +60,7 @@ export async function verifyUpload(folder: Folder, key: string) {
   if (!pattern.test(key)) throw new Error("Fichier refusé.");
   const pending = await db.pendingUpload.findUnique({ where: { key } });
   if (!pending) throw new Error("Téléversement inconnu ou expiré.");
-  const res = await s3().send(new GetObjectCommand({ Bucket: env("BUCKET"), Key: key, Range: "bytes=0-15" }));
+  const res = await s3().send(new GetObjectCommand({ Bucket: env("R2_BUCKET"), Key: key, Range: "bytes=0-15" }));
   const head = await res.Body!.transformToByteArray();
   const total = Number(res.ContentRange?.split("/")[1] ?? res.ContentLength ?? 0);
   if (!sniffImage(head) || total <= 0 || total > MAX_UPLOAD_BYTES) {
@@ -77,7 +76,7 @@ export async function removeObjects(keys: (string | null | undefined)[]) {
   const list = keys.filter((k): k is string => Boolean(k));
   if (!list.length) return;
   try {
-    const out = await s3().send(new DeleteObjectsCommand({ Bucket: env("BUCKET"), Delete: { Objects: list.map((Key) => ({ Key })) } }));
+    const out = await s3().send(new DeleteObjectsCommand({ Bucket: env("R2_BUCKET"), Delete: { Objects: list.map((Key) => ({ Key })) } }));
     const failed = new Set((out.Errors ?? []).map((e) => e.Key));
     if (failed.size) throw new Error(`Suppression refusée : ${[...failed].join(", ")}`);
     await db.pendingUpload.deleteMany({ where: { key: { in: list } } });
@@ -95,4 +94,4 @@ export async function cleanupOrphans() {
   await removeObjects(stale.map((s) => s.key));
 }
 
-export const checkBucket = () => s3().send(new HeadBucketCommand({ Bucket: env("BUCKET") }));
+export const checkBucket = () => s3().send(new HeadBucketCommand({ Bucket: env("R2_BUCKET") }));

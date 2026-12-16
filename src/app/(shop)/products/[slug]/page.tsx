@@ -1,4 +1,3 @@
-import { appUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
   const buyable = isBuyable(p);
   const discount = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-  const base = appUrl();
+  const base = process.env.APP_URL || "";
   const info = [["État", CONDITION[p.condition]], ["Marque", p.brand], ["Modèle", p.model], ["Catégorie", p.category?.name]].filter(([, v]) => v) as [string, string][];
 
   return (

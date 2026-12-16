@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (origin && new URL(origin).host !== req.headers.get("host")) return NextResponse.json({ error: "Origine refusée." }, { status: 403 });
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
-  if (!r2Configured()) return NextResponse.json({ error: "Le stockage d'images n'est pas configuré." }, { status: 503 });
+  if (!r2Configured()) return NextResponse.json({ error: "Le stockage d'images (Cloudflare R2) n'est pas configuré." }, { status: 503 });
   if (!(await hit(`upload:${user.id}`, 300, 3600))) return NextResponse.json({ error: "Trop de téléversements, réessayez plus tard." }, { status: 429 });
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Fichier refusé : formats WebP, JPEG ou PNG, 6 Mo maximum." }, { status: 400 });

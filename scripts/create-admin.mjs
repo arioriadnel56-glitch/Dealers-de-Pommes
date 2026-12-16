@@ -23,7 +23,7 @@ const salt = randomBytes(16);
 const key = await new Promise((res, rej) => scrypt(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => (e ? rej(e) : res(k))));
 const hash = `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
 
-const db = new pg.Client(pgOptions());
+const db = new pg.Client(pgOptions(process.env.DIRECT_URL || process.env.DATABASE_URL));
 await db.connect();
 try {
   const first = (await db.query("SELECT count(*)::int AS n FROM users")).rows[0].n === 0;

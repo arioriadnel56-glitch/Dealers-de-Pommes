@@ -2,7 +2,7 @@
 
 Boutique e-commerce complète (Cotonou, Bénin) : site public, espace administrateur utilisable depuis un téléphone, commandes via WhatsApp. Pas d'agrégateur de paiement dans cette version.
 
-**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL · Zod · Supabase (PostgreSQL + Storage) ou Cloudflare R2, via l'API S3.
+**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL · Zod · Cloudflare R2 (API S3).
 
 ## Fonctionnalités
 
@@ -44,16 +44,14 @@ Migrations : `20261214000000_init`, `20261215000000_apple_store` (état du produ
 ## Variables d'environnement (`.env.example`)
 | Variable | Rôle |
 |---|---|
-| `DATABASE_URL` | PostgreSQL utilisé par le site (Supabase : pooler transaction, port 6543) |
-| `DIRECT_URL` | Facultatif : PostgreSQL pour les migrations (Supabase : session pooler, port 5432). Par défaut = `DATABASE_URL` |
-| `APP_URL` | URL publique, sans `/` final. Facultatif sur Vercel |
-| `STORAGE_ENDPOINT`, `STORAGE_REGION` | Point d'accès S3 et région (Supabase Storage ; R2 : région `auto`) |
-| `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | Clés d'accès S3 (lecture + écriture) — **serveur uniquement** |
-| `STORAGE_BUCKET` | Nom du bucket (public) |
-| `STORAGE_PUBLIC_BASE_URL` | Début de l'URL publique des photos |
-| `R2_*` | Anciens noms, toujours acceptés (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, …) |
+| `DATABASE_URL` | Connexion PostgreSQL (`?sslmode=require` chez la plupart des hébergeurs) |
+| `APP_URL` | URL publique du site, sans `/` final |
+| `R2_ACCOUNT_ID` | Identifiant de compte Cloudflare |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Jeton API R2 (lecture + écriture sur le bucket) — **serveur uniquement** |
+| `R2_BUCKET` | Nom du bucket |
+| `R2_PUBLIC_BASE_URL` | Domaine public du bucket (domaine personnalisé conseillé, ou `https://pub-xxx.r2.dev`) |
+| `R2_ENDPOINT` | Facultatif, serveur compatible S3 en local |
 | `SETUP_TOKEN` | Jeton (24+ caractères) pour créer le premier admin ; à retirer ensuite |
-| `NOINDEX` | `1` : bloque Google ; `0` : autorise. Par défaut bloqué sur `*.vercel.app` |
 
 Ne jamais commiter `.env` (déjà dans `.gitignore`).
 
@@ -68,40 +66,26 @@ npm run dev
 ```
 Premier administrateur : ouvrir `/admin/setup` avec `SETUP_TOKEN`, **ou** `npm run admin:create -- --email vous@exemple.com --name "Votre nom"` (mot de passe saisi en masqué). La page `/admin/setup` disparaît (404) dès qu'un compte existe.
 
-## Déploiement : Vercel + Supabase (présentation, puis mise en production)
+## Déploiement
+### 1. Cloudflare R2
+Créer un bucket → activer l'accès public (domaine personnalisé ou domaine `r2.dev`) → créer un jeton API « Object Read & Write » limité au bucket → appliquer la règle CORS de `docs/r2-cors.json` (remplacer l'origine par votre domaine) : sans elle, le navigateur ne peut pas envoyer les photos.
 
-Le site tourne sur **Vercel** (hébergement) ; la base **PostgreSQL** et les **photos** sont chez **Supabase**. Tout passe par des variables d'environnement : après l'accord du propriétaire, on peut migrer vers n'importe quel hébergeur (VPS, Railway, Render…) ou garder cette configuration, sans modifier le code.
+### 2. PostgreSQL
+Tout PostgreSQL 14+ persistant convient (Neon, Supabase, Railway, VPS…). Récupérer l'URL de connexion.
 
-### 1. Supabase (≈ 10 min)
-1. Créer un projet sur supabase.com. **Région : Paris (eu-west-3)** : la plus proche du Bénin, et celle configurée dans `vercel.json` (`cdg1`). Noter le mot de passe de la base.
-2. **Base** : *Connect* → onglet *ORM* → *Prisma* : copier les deux URL.
-   - `DATABASE_URL` = URL « transaction pooler » (port 6543, finie par `?pgbouncer=true`)
-   - `DIRECT_URL` = URL « session pooler » (port 5432)
-3. **Photos** : *Storage* → *New bucket* → nom `dealers-de-pommes`, cocher **Public bucket**. Puis *Storage → Settings → S3 Connection* : créer une clé d'accès (`STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY`), noter l'endpoint et la région.
-4. Les tables sont créées automatiquement au premier déploiement (`prisma migrate deploy`). La sécurité RLS est activée par la migration `supabase_rls` : la clé publique « anon » de Supabase ne donne accès à aucune donnée. Ne jamais exposer la clé `service_role`.
-
-### 2. Vercel (≈ 5 min)
-1. Importer le projet (GitHub, ou `npx vercel` depuis le dossier). Framework : Next.js (détecté ; `vercel.json` fournit déjà la commande de build `npm run vercel-build` et la région).
-2. *Settings → Environment Variables* : renseigner les variables du fichier `.env.example` (`DATABASE_URL`, `DIRECT_URL`, `STORAGE_*`, `SETUP_TOKEN`). `APP_URL` peut rester vide : le domaine `*.vercel.app` est détecté.
-3. Déployer. Le build applique les migrations, crée les 7 catégories Apple et la ligne de paramètres, puis compile. Aucun produit fictif.
-4. Ouvrir `https://VOTRE-SITE.vercel.app/api/health` → doit répondre `"healthy": true`.
-5. Ouvrir `/admin/setup`, créer l'administrateur avec `SETUP_TOKEN`, puis **supprimer `SETUP_TOKEN`** dans Vercel et redéployer.
-6. Dans *Paramètres* : numéro WhatsApp, logo, adresse, horaires, liens. Ajouter des produits avec photos.
-
-Pendant la présentation, le site est **marqué « noindex »** (Google ne l'indexe pas) tant qu'il est sur `*.vercel.app`.
-
-### 3. Après l'autorisation du propriétaire
-- **Garder Vercel + Supabase** : ajouter le domaine dans *Vercel → Domains*, mettre `APP_URL=https://son-domaine.com`, redéployer. Le site devient indexable automatiquement. Passer Supabase et Vercel en offre payante si le trafic le demande (les projets Supabase gratuits sont mis en pause après une semaine sans activité).
-- **Changer d'hébergeur** : le projet est un Next.js standard (`npm ci && npm run build && npm run start`). Reprendre les mêmes variables d'environnement ; la base peut rester chez Supabase ou être déplacée avec `pg_dump` / `pg_restore` (voir *Sauvegardes*). Les photos restent accessibles par leurs URL ; pour les déplacer (Cloudflare R2, autre Supabase…), copier le bucket, puis changer `STORAGE_*` et mettre à jour les colonnes `url` / `thumb_url` / `image_url` / `logo_url`.
-
-### Autres hébergements (sans Vercel)
-**Hébergement Node** (VPS, Railway, Render…) :
+### 3a. Hébergement Node (VPS, Railway, Render…)
 ```bash
 npm ci && npm run build
 npm run db:migrate && npm run db:seed
 npm run start               # port 3000, derrière HTTPS (Caddy, Nginx…)
 ```
-**Cloudflare R2** à la place de Supabase Storage : bucket public + jeton « Object Read & Write » + règle CORS de `docs/r2-cors.json`, puis `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` (les variables `STORAGE_*` ont priorité si les deux existent).
+### 3b. Vercel + Neon
+Guide pas à pas : `docs/DEPLOIEMENT-VERCEL-NEON.md`.
+
+Importer le dépôt, renseigner les variables, commande de build : `npm run vercel-build` (génère le client, applique les migrations, initialise, compile).
+
+### 4. Après le premier déploiement
+`npm run check` · ouvrir `/api/health` (doit répondre `healthy: true`) · créer l'admin · renseigner *Paramètres* (WhatsApp !) · supprimer `SETUP_TOKEN`.
 
 ### Sauvegardes
 `npm run backup` (pg_dump compressé, rotation 14 jours) ; à planifier chaque nuit via cron. Chez un hébergeur managé, activer aussi ses sauvegardes automatiques. Restauration : `pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" fichier.dump`. Les photos vivent dans R2 : activer la réplication ou des sauvegardes de bucket si nécessaire.

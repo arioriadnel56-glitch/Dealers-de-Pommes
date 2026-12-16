@@ -3,7 +3,6 @@ import "@fontsource-variable/manrope";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa";
 import { safeBrand } from "@/lib/brand";
-import { appUrl, noIndex } from "@/lib/site-url";
 import { getSettings } from "@/lib/shop";
 
 // Les données viennent toujours de PostgreSQL : aucune page n'est figée au build.
@@ -26,8 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icon = s.logoUrl ?? undefined;
   } catch {}
   return {
-    metadataBase: new URL(appUrl()),
-    ...(noIndex() ? { robots: { index: false, follow: false } } : {}),
+    metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
     applicationName: name,
     appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
     title: { default: name, template: `%s · ${name}` },

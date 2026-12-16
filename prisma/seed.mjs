@@ -15,7 +15,7 @@ const categories = [
   ["Accessoires", "accessoires"],
 ];
 
-const db = new pg.Client(pgOptions());
+const db = new pg.Client(pgOptions(process.env.DIRECT_URL || process.env.DATABASE_URL));
 await db.connect();
 try {
   await db.query(`INSERT INTO site_settings (id, updated_at) VALUES (1, now()) ON CONFLICT (id) DO NOTHING`);

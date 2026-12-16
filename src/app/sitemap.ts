@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
-import { appUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = appUrl();
+  const base = (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "");
   const [products, categories] = await Promise.all([
     db.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true }, take: 5000 }),
     db.category.findMany({ select: { slug: true } }),
